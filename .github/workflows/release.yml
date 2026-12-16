@@ -20,7 +20,12 @@ concurrency:
 jobs:
   # The tag is vX.Y.Z or vX.Y.Z-<prerelease> and its commit is on master.
   check:
-    uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.5.1
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.15.0
+
+  # The full CI must pass on the tag before the release is published.
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
 
   build:
     needs: check
@@ -73,10 +78,10 @@ jobs:
 
   # Attaches the release-* artifacts and a SHA256SUMS.txt.
   publish:
-    needs: [check, build]
+    needs: [check, ci, build]
     permissions:
       contents: write
-    uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.5.1
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.15.0
     with:
       tag: ${{ needs.check.outputs.tag }}
       version: ${{ needs.check.outputs.version }}
