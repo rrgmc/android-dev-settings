@@ -155,3 +155,7 @@ The key alias defaults to `rrgmc`. Set the repository variable `RELEASE_KEY_ALIA
 To build a signed release locally, set `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
 `SIGNING_KEY_PASSWORD`, then run `./gradlew assembleRelease -PappVersion=1.2.0`. Without these variables, release
 builds are signed with the debug key.
+
+## Author
+
+Rangel Reale <realerangel@gmail.com>
