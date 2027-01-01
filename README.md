@@ -9,6 +9,15 @@ An Android app that toggles the developer settings I use most, without opening D
 
 The app is for my own phones and Meta Quest headset. It is not published on the Play Store. It needs Android 11 (API 30) or later.
 
+There is also an [iOS app](#ios-app), Keep Screen On, with only the last function: iOS lets no app change the others.
+
+| Folder | Content |
+| --- | --- |
+| `android/` | The Android app |
+| `ios/` | The iOS app |
+
+Everything up to the section [iOS app](#ios-app) is about the Android app.
+
 ## Build
 
 Requirements: JDK 17 or later, and the Android SDK with platform 36. Put the SDK path in
@@ -129,15 +138,45 @@ The app recognises a Quest by the `oculus.hardware.standalone_vr` system feature
   developer mode is turned on in the Meta Horizon app instead.
 - Quick Settings tiles are not available, because Horizon OS has no Quick Settings panel for them.
 
+## iOS app
+
+Keep Screen On holds the screen of an iPhone or iPad on for 5, 15 or 30 minutes, 1 hour, or until stopped, charging or
+not. It needs iOS 17 or later.
+
+iOS allows this only while the app is in front. When you switch to another app or lock the device, the screen turns off
+as usual and the countdown goes on. When you come back before the time is over, the app holds the screen on again, even
+if iOS ended the app meanwhile. Picking another duration while it runs restarts the countdown.
+
+### Build the iOS app
+
+Requirements: a Mac with Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+This builds the app for the simulator and runs the unit tests:
+
+```bash
+ios/build.sh
+```
+
+### Install it on a device
+
+A device accepts only a signed app. To sign it with your own Apple account:
+
+1. Create `ios/Local.xcconfig` with the line `DEVELOPMENT_TEAM = <your team ID>`. Git ignores this file.
+2. Run `xcodegen generate` in `ios/` and open `ios/KeepScreenOn.xcodeproj`.
+3. Choose your device and press Run.
+
+Releases have an unsigned `.ipa`, which a sideloading tool can sign and install. `VERSION=1.2.0 ios/package.sh` builds
+the same file in `ios/build/`.
+
 ## Releases
 
-CI runs on every pull request and every push to `master`: unit tests, lint and a debug build
-(`.github/workflows/ci.yml`).
+CI runs on every pull request and every push to `master` (`.github/workflows/ci.yml`). It builds and tests each app
+whose folder changed, and runs lint for Android.
 
-Pushing a tag such as `v1.2.0` runs `.github/workflows/release.yml`. It tests, builds an APK signed with the
-release key, and publishes it as a GitHub release. The version name comes from the tag (`1.2.0`) and the version
-code is `major * 10000 + minor * 100 + patch`. Tag only commits on `master`. A tag such as `v1.2.0-rc.1` is
-published as a prerelease. The release notes are the version's section of `CHANGELOG.md`.
+Pushing a tag such as `v1.2.0` runs `.github/workflows/release.yml`. It tests both apps, builds an APK signed with the
+release key and an unsigned `.ipa`, and publishes them as a GitHub release. Both apps take their version from the tag.
+The version name is `1.2.0`, and the Android version code and the iOS build number are
+`major * 10000 + minor * 100 + patch`. Tag only commits on `master`. A tag such as `v1.2.0-rc.1` is published as a
+prerelease. The release notes are the version's section of `CHANGELOG.md`.
 
 ```bash
 git tag v1.2.0
@@ -153,8 +192,8 @@ The release workflow needs two repository secrets:
 
 The key alias defaults to `rrgmc`. Set the repository variable `RELEASE_KEY_ALIAS` to use another one.
 
-To build a signed release locally, set `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
-`SIGNING_KEY_PASSWORD`, then run `./gradlew assembleRelease -PappVersion=1.2.0`. Without these variables, release
+To build a signed Android release locally, set `SIGNING_STORE_FILE`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and
+`SIGNING_KEY_PASSWORD`, then run in `android/`: `./gradlew assembleRelease -PappVersion=1.2.0`. Without these variables, release
 builds are signed with the debug key.
 
 ## Author

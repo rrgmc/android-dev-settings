@@ -1,7 +1,8 @@
 # CLAUDE.md
 
-Guidance for working in this repository. `README.md` describes the app for users; `docs/PROMPT.md` is the
-original specification.
+Guidance for working in this repository. It holds two separate apps: `android/` (Dev Settings) and `ios/` (Keep Screen
+On, only that function). Nothing is shared but the root files and the version. `README.md` describes the apps for
+users; `docs/PROMPT.md` is the original specification of the Android app.
 
 ## Workflow
 
@@ -11,10 +12,12 @@ original specification.
 - A change users would notice adds a fragment in `changelog.d/` (see its README); never edit `CHANGELOG.md`
   directly. Other pull requests add none; CI never fails for a missing fragment.
 - Releases are tags, not commits. Push `vX.Y.Z` from `master`; `.github/workflows/release.yml` builds the signed
-  APK and publishes a GitHub release. The version name and code come from the tag, so do not edit them in
-  `android/app/build.gradle.kts`.
+  APK and the unsigned `.ipa` and publishes a GitHub release. The version name and code come from the tag, so do
+  not edit them in `android/app/build.gradle.kts` or `ios/project.yml`.
 
-## Commands
+## Android
+
+### Commands
 
 ```bash
 cd android
@@ -25,13 +28,13 @@ cd android
 - Lint treats warnings as errors. Fix the warning, or suppress it in code with a comment that says why.
 - Run lint with network access before pushing. CI is online, and some lint checks only run online.
 
-## Pinned versions
+### Pinned versions
 
 AGP 8.13.2, Kotlin 2.2.21, Gradle 8.14.3, `compileSdk` and `targetSdk` 36, `minSdk` 30. Newer library
 versions need `compileSdk` 37, so lint's version checks are disabled in `android/app/build.gradle.kts`. Do not raise
 versions as a side effect of other work.
 
-## Code layout
+### Code layout
 
 Package `com.rangelreale.devsettings` under `android/app/src/main/java/`:
 
@@ -42,7 +45,7 @@ Package `com.rangelreale.devsettings` under `android/app/src/main/java/`:
 - `tiles/`: Quick Settings tiles. `BaseTileService` handles the permission check, observers and opening the app.
 - `ui/`: Compose theme and the main screen.
 
-## Conventions
+### Conventions
 
 - Read settings from the system every time. Do not cache them; the UI refreshes on resume and through a
   `ContentObserver`.
@@ -51,7 +54,7 @@ Package `com.rangelreale.devsettings` under `android/app/src/main/java/`:
 - Add a unit test for every change to read or write logic.
 - User-facing text goes in `res/values/strings.xml`.
 
-## Testing on a device or emulator
+### Testing on a device or emulator
 
 ```bash
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
@@ -63,3 +66,20 @@ adb shell settings get global stay_on_while_plugged_in
 
 Turning on wireless debugging the first time on a network opens a system dialog. The setting stays 0 until
 the user allows the network.
+
+## iOS
+
+```bash
+ios/build.sh                          # what CI runs: simulator build and unit tests
+SIMULATOR=<simulator ID> ios/build.sh # the same in a simulator you have, which is faster
+VERSION=1.2.3 ios/package.sh          # unsigned .ipa, what a release attaches
+```
+
+- XcodeGen writes `KeepScreenOn.xcodeproj` from `ios/project.yml`. Edit `project.yml`, never the project.
+- iOS 17 or later, Swift 6, SwiftUI, no dependencies. CI uses the runner image `xcode-27`.
+- `KeepScreenOnDuration.swift` holds the durations and the time format, and `KeepScreenOnModel.swift` the session. Both
+  are free of UIKit: tests pass their own clock. Add a unit test for every change there.
+- Keep the durations the same as in Android's `keepon/KeepScreenOnDuration.kt`.
+- The app icon is `ios/AppIcon.svg`. Render it to `icon-1024.png` (1024 px, no alpha channel) after a change.
+- The simulator never turns its screen off. To check that a session takes effect, look for `idleTimerDisabled` from
+  `SpringBoard` in `xcrun simctl spawn <simulator ID> log show --info --debug`.
