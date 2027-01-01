@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The source of Assets.xcassets/AppIcon.appiconset/icon-1024.png: a phone with a sun on its screen. -->
+  <rect width="1024" height="1024" fill="#2E7D32"/>
+  <rect x="312" y="162" width="400" height="700" rx="72" fill="none" stroke="#fff" stroke-width="48"/>
+  <circle cx="512" cy="512" r="72" fill="#fff"/>
+  <g stroke="#fff" stroke-width="32" stroke-linecap="round">
+    <path d="M512 400v-32M512 624v32M400 512h-32M624 512h32M433 433l-23-23M591 591l23 23M433 591l-23 23M591 433l23-23"/>
+  </g>
+</svg>
