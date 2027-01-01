@@ -27,9 +27,12 @@ jobs:
     needs: check
     uses: ./.github/workflows/ci.yml
 
-  build:
+  android:
     needs: check
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
     steps:
       - uses: actions/checkout@v5
 
@@ -67,8 +70,8 @@ jobs:
         env:
           TAG: ${{ needs.check.outputs.tag }}
         run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/android-dev-settings-$TAG.apk"
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/app-release.apk "../dist/android-dev-settings-$TAG.apk"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -78,7 +81,7 @@ jobs:
 
   # Attaches the release-* artifacts and a SHA256SUMS.txt.
   publish:
-    needs: [check, ci, build]
+    needs: [check, ci, android]
     permissions:
       contents: write
     uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.15.0

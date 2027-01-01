@@ -32,12 +32,19 @@ jobs:
   # The label ci:full, or `ci-mode: full` in .github/personal-rules.yml, builds every code change.
   changes:
     uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v0.15.0
+    with:
+      components: |
+        android: android
 
-  build:
-    name: Build
+  # Runs when its folder, or a file outside every app's folder, changed.
+  android:
+    name: Android
     needs: changes
-    if: needs.changes.outputs.main == 'true'
+    if: needs.changes.outputs.shared == 'true' || contains(fromJSON(needs.changes.outputs.components), 'android')
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
     steps:
       - uses: actions/checkout@v5
 
@@ -56,7 +63,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: reports
-          path: app/build/reports/
+          path: android/app/build/reports/
 
   # Checks the fragments in changelog.d/ (see its README); a pull request without one passes.
   changelog:
@@ -68,7 +75,7 @@ jobs:
   # added without touching the protection: list every other job in needs.
   ci-result:
     name: test
-    needs: [changes, build, changelog]
+    needs: [changes, android, changelog]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

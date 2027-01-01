@@ -12,13 +12,14 @@ The app is for my own phones and Meta Quest headset. It is not published on the 
 ## Build
 
 Requirements: JDK 17 or later, and the Android SDK with platform 36. Put the SDK path in
-`local.properties` (`sdk.dir=...`) or in the `ANDROID_HOME` environment variable.
+`android/local.properties` (`sdk.dir=...`) or in the `ANDROID_HOME` environment variable.
 
 ```bash
+cd android
 ./gradlew assembleDebug
 ```
 
-The APK is `app/build/outputs/apk/debug/app-debug.apk`. Install it with:
+The commands below run from `android/` too. The APK is `app/build/outputs/apk/debug/app-debug.apk`. Install it with:
 
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk

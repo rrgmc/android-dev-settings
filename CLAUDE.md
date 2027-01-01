@@ -12,11 +12,12 @@ original specification.
   directly. Other pull requests add none; CI never fails for a missing fragment.
 - Releases are tags, not commits. Push `vX.Y.Z` from `master`; `.github/workflows/release.yml` builds the signed
   APK and publishes a GitHub release. The version name and code come from the tag, so do not edit them in
-  `app/build.gradle.kts`.
+  `android/app/build.gradle.kts`.
 
 ## Commands
 
 ```bash
+cd android
 ./gradlew testDebugUnitTest lintDebug assembleDebug   # what CI runs
 ./gradlew assembleRelease -PappVersion=1.2.3          # release build; debug-signed without SIGNING_* variables
 ```
@@ -27,12 +28,12 @@ original specification.
 ## Pinned versions
 
 AGP 8.13.2, Kotlin 2.2.21, Gradle 8.14.3, `compileSdk` and `targetSdk` 36, `minSdk` 30. Newer library
-versions need `compileSdk` 37, so lint's version checks are disabled in `app/build.gradle.kts`. Do not raise
+versions need `compileSdk` 37, so lint's version checks are disabled in `android/app/build.gradle.kts`. Do not raise
 versions as a side effect of other work.
 
 ## Code layout
 
-Package `com.rangelreale.devsettings` under `app/src/main/java/`:
+Package `com.rangelreale.devsettings` under `android/app/src/main/java/`:
 
 - `data/`: `SettingsStore` (interface over `Settings.Global`), `AndroidSettingsStore`, `DevSettingsRepository`
   (read and write logic), `DevSetting` (setting keys and "on" values), `WirelessDebugInfo` (IP address and
@@ -53,7 +54,7 @@ Package `com.rangelreale.devsettings` under `app/src/main/java/`:
 ## Testing on a device or emulator
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant com.rangelreale.devsettings android.permission.WRITE_SECURE_SETTINGS
 adb shell cmd statusbar add-tile com.rangelreale.devsettings/.tiles.StayAwakeTileService
 adb shell cmd statusbar click-tile com.rangelreale.devsettings/.tiles.StayAwakeTileService
