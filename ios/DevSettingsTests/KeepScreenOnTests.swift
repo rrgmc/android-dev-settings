@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import KeepScreenOn
+@testable import DevSettings
 
 @MainActor
 struct KeepScreenOnTests {

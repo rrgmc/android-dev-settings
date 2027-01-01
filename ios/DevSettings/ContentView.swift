@@ -43,7 +43,7 @@ struct ContentView: View {
                     }
                 }
             }
-            .navigationTitle("Keep Screen On")
+            .navigationTitle("Dev Settings")
         }
     }
 

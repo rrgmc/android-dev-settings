@@ -9,7 +9,7 @@ An Android app that toggles the developer settings I use most, without opening D
 
 The app is for my own phones and Meta Quest headset. It is not published on the Play Store. It needs Android 11 (API 30) or later.
 
-There is also an [iOS app](#ios-app), Keep Screen On, with only the last function: iOS lets no app change the others.
+There is also an [iOS app](#ios-app) with only the last function: iOS lets no app change the others.
 
 | Folder | Content |
 | --- | --- |
@@ -140,8 +140,8 @@ The app recognises a Quest by the `oculus.hardware.standalone_vr` system feature
 
 ## iOS app
 
-Keep Screen On holds the screen of an iPhone or iPad on for 5, 15 or 30 minutes, 1 hour, or until stopped, charging or
-not. It needs iOS 17 or later.
+The iOS app, also named Dev Settings, holds the screen of an iPhone or iPad on for 5, 15 or 30 minutes,
+1 hour, or until stopped, charging or not. It needs iOS 17 or later.
 
 iOS allows this only while the app is in front. When you switch to another app or lock the device, the screen turns off
 as usual and the countdown goes on. When you come back before the time is over, the app holds the screen on again, even
@@ -161,7 +161,7 @@ ios/build.sh
 A device accepts only a signed app. To sign it with your own Apple account:
 
 1. Create `ios/Local.xcconfig` with the line `DEVELOPMENT_TEAM = <your team ID>`. Git ignores this file.
-2. Run `xcodegen generate` in `ios/` and open `ios/KeepScreenOn.xcodeproj`.
+2. Run `xcodegen generate` in `ios/` and open `ios/DevSettings.xcodeproj`.
 3. Choose your device and press Run.
 
 Releases have an unsigned `.ipa`, which a sideloading tool can sign and install. `VERSION=1.2.0 ios/package.sh` builds

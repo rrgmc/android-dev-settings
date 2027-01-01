@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct KeepScreenOnApp: App {
+struct DevSettingsApp: App {
     @State private var model = KeepScreenOnModel { UIApplication.shared.isIdleTimerDisabled = $0 }
     @Environment(\.scenePhase) private var scenePhase
 

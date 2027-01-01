@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-Guidance for working in this repository. It holds two separate apps: `android/` (Dev Settings) and `ios/` (Keep Screen
-On, only that function). Nothing is shared but the root files and the version. `README.md` describes the apps for
-users; `docs/PROMPT.md` is the original specification of the Android app.
+Guidance for working in this repository. It holds two separate apps, both named Dev Settings: `android/`, and
+`ios/` with only the function Keep screen on. Nothing is shared but the root files and the version. `README.md`
+describes the apps for users; `docs/PROMPT.md` is the original specification of the Android app.
 
 ## Workflow
 
@@ -75,7 +75,7 @@ SIMULATOR=<simulator ID> ios/build.sh # the same in a simulator you have, which 
 VERSION=1.2.3 ios/package.sh          # unsigned .ipa, what a release attaches
 ```
 
-- XcodeGen writes `KeepScreenOn.xcodeproj` from `ios/project.yml`. Edit `project.yml`, never the project.
+- XcodeGen writes `DevSettings.xcodeproj` from `ios/project.yml`. Edit `project.yml`, never the project.
 - iOS 17 or later, Swift 6, SwiftUI, no dependencies. CI uses the runner image `xcode-27`.
 - `KeepScreenOnDuration.swift` holds the durations and the time format, and `KeepScreenOnModel.swift` the session. Both
   are free of UIKit: tests pass their own clock. Add a unit test for every change there.
