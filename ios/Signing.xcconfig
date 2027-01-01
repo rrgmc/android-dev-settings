@@ -1,0 +1,5 @@
+// Signing for a device needs your team. Put it in Local.xcconfig, which git ignores:
+//   DEVELOPMENT_TEAM = <your team ID>
+// The simulator and the unsigned release need none.
+CODE_SIGN_STYLE = Automatic
+#include? "Local.xcconfig"

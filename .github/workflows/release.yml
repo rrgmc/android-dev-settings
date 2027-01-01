@@ -1,6 +1,6 @@
 name: Release
 
-# Push a version tag from master to publish a signed APK, for example:
+# Push a version tag from master to publish a signed APK and an unsigned iOS app, for example:
 #   git tag v1.2.0 && git push origin v1.2.0
 # A tag vX.Y.Z-rc.N is published as a prerelease. The notes are the version's CHANGELOG.md
 # section, or GitHub's generated notes when there is none.
@@ -27,9 +27,12 @@ jobs:
     needs: check
     uses: ./.github/workflows/ci.yml
 
-  build:
+  android:
     needs: check
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
     steps:
       - uses: actions/checkout@v5
 
@@ -67,8 +70,8 @@ jobs:
         env:
           TAG: ${{ needs.check.outputs.tag }}
         run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/android-dev-settings-$TAG.apk"
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/app-release.apk "../dist/android-dev-settings-$TAG.apk"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -76,9 +79,32 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  # Unsigned: whoever installs the app signs it first. See README, section iOS app.
+  ios:
+    needs: check
+    # GitHub's image with Xcode 27, named after Xcode instead of macOS.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Build the unsigned app
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: ios/package.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-ipa
+          path: ios/build/*.ipa
+          if-no-files-found: error
+
   # Attaches the release-* artifacts and a SHA256SUMS.txt.
   publish:
-    needs: [check, ci, build]
+    needs: [check, ci, android, ios]
     permissions:
       contents: write
     uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.15.0
